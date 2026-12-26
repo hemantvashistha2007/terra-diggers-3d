@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Terra Diggers 3D</title>
+<meta name="description" content="An original 3D construction arcade game. Dig, carry and deliver loads across a lively jobsite.">
+<style>
+:root{color-scheme:dark;--gold:#ffc65a;--ink:#f5f5ed;--panel:#152422e8}*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#9ebcbe;color:var(--ink);font:600 14px system-ui,-apple-system,sans-serif}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}button,select{font:inherit;cursor:pointer;color:inherit;background:#344641;border:1px solid #ffffff35;border-radius:10px;padding:11px 16px}button:focus-visible,select:focus-visible{outline:3px solid #ffca68;outline-offset:3px}button.primary{background:#ffc65a;color:#26220f;font-weight:900;border:0}button:active{transform:scale(.97)}button[disabled]{opacity:.45;cursor:default}#menu{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(108deg,#16231fe8 0%,#24362bab 48%,#18261b22 100%);overflow:auto;padding:18px}
+.panel{width:min(490px,100%);padding:25px;border:1px solid #ffffff27;background:#172522e9;border-radius:22px;box-shadow:0 20px 75px #06130e66;max-height:100%;overflow:auto}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:13px}.brandmark{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:#ffc55b;color:#292718;font-size:31px}.eyebrow{color:#bccfc4;font-size:11px;letter-spacing:2px;text-transform:uppercase}h1{font-size:clamp(36px,7vw,64px);line-height:.85;letter-spacing:-3px;margin:0;font-weight:950}h1 em{color:#ffc65b;font-style:normal}p{line-height:1.55;color:#c9d6c9}label{display:block;margin:10px 0;color:#dce7dd}select{width:100%;margin-top:6px}.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}.start{display:flex;gap:8px}#start{flex:1;padding:13px 17px}#resume{flex:1}.tiny{font-size:12px;color:#b2c2b6;line-height:1.5}#best{color:#e6b56b;font-size:12px}#hud{position:absolute;inset:0;pointer-events:none;display:none;padding:12px}.top{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}.stat{background:#142522d9;backdrop-filter:blur(6px);border:1px solid #ffffff30;border-radius:12px;padding:10px 13px;min-width:0}.stat b{display:block;font-size:22px;color:var(--gold);line-height:1.2}.stat small{color:#d3dfd1;font-size:10px;letter-spacing:1px}.progress{height:4px;background:#ffffff2c;border-radius:3px;margin-top:6px;width:100%;overflow:hidden}.progress i{display:block;background:var(--gold);height:100%;width:0%;transition:width .2s}
+#pause,#view{pointer-events:auto;background:#20352fdb;padding:10px;min-width:44px}#mission{flex:1;max-width:280px}#mission small{display:block;margin-bottom:3px}#mission span{display:block;color:var(--gold);font-size:13px}#notice{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:#152923d9;border:1px solid #ffffff25;border-radius:12px;padding:10px 15px;width:max-content;max-width:80%;text-align:center;line-height:1.3;color:#fff3d6}#hint{position:absolute;left:13px;bottom:14px;font-size:12px;color:white;text-shadow:0 2px 4px #000}
+#action{pointer-events:auto;position:absolute;bottom:19px;right:20px;min-width:145px;border:0;background:#ffc65a;color:#282117;font-weight:900;padding:15px 22px;box-shadow:0 5px 15px #0005}#action[disabled]{background:#52675f;color:#fff;opacity:.8}
+#mobile{position:absolute;inset:0;pointer-events:none;display:none;}#joystick{position:absolute;left:18px;bottom:23px;height:110px;width:110px;border-radius:50%;border:2px solid #f6e7be9d;background:#17252254;pointer-events:auto;touch-action:none}#knob{position:absolute;left:31px;top:31px;width:44px;height:44px;background:#ffe1a6ba;border-radius:50%;pointer-events:none}#camdrag{position:absolute;top:76px;bottom:100px;left:39%;right:0;pointer-events:auto;touch-action:none}#compass{font-size:11px;letter-spacing:.8px;color:#dfeddd}
+@media(pointer:coarse){#hint{display:none}#notice{bottom:110px}#action{bottom:25px}#hud{padding:9px}}@media(max-width:600px){.panel{padding:19px}.stat{padding:7px 8px}.stat b{font-size:18px}.stat small{font-size:9px}#mission{min-width:105px}#mission span{font-size:11px}#pause,#view{min-width:36px;padding:9px 6px}#action{right:13px;min-width:115px;padding:13px 15px}#notice{font-size:12px}}@media(max-height:460px){#menu{padding:8px;place-items:start center}.panel{padding:14px;max-height:none}.brand{margin-bottom:6px}h1{font-size:37px}.brandmark{width:38px;height:38px;font-size:22px}p{margin:6px 0}label{margin:5px 0}select{padding:6px 9px}#joystick{width:88px;height:88px;bottom:12px}#knob{left:25px;top:25px;width:34px;height:34px}#notice{bottom:81px}#action{bottom:12px}#camdrag{bottom:85px}}
+</style></head><body>
+<canvas id="world" aria-label="3D construction site"></canvas>
+<div id="hud"><div class="top"><div class="stat"><small>SCORE</small><b id="score">0</b></div><div class="stat" id="mission"><small id="missionName">QUARRY RUN</small><span id="goal">Deliver 0/3 loads</span><div class="progress"><i id="progress"></i></div></div><div class="stat"><small id="clockLabel">TIME</small><b id="time">03:00</b></div><button id="view" aria-label="Change camera">VIEW</button><button id="pause" aria-label="Pause">Ⅱ</button></div><div id="notice"></div><div id="hint">WASD / arrows • E interact • Q/R rotate camera • C view • Esc pause</div><div id="compass"></div><button id="action" disabled>APPROACH SITE</button></div>
+<div id="mobile"><div id="camdrag"></div><div id="joystick"><div id="knob"></div></div></div>
+<div id="menu"><div class="panel"><div class="brand"><span class="brandmark" aria-hidden="true">⛏</span><div><div class="eyebrow">Construction arcade simulator</div><h1>TERRA <em>DIGGERS</em> 3D</h1></div></div><p id="desc">Take control of an excavator in a sunlit quarry. Scoop material, carry it to the truck and complete jobsite challenges.</p><div class="options"><label>Jobsite<select id="level"><option>Quarry Run</option><option>Sunset Works</option><option>Mountain Haul</option><option>Free Drive</option></select></label><label>Graphics<select id="quality"><option value=".65">Performance</option><option value="1" selected>Balanced</option><option value="1.5">High</option></select></label></div><div class="start"><button id="start" class="primary">START JOB</button><button id="resume" hidden>RESUME</button></div><p class="tiny">Drive to the glowing dig zone, interact to scoop, then carry the load to the delivery zone. On mobile use the joystick and action button.</p><div id="best"></div><p id="error" role="status"></p><button id="reload" hidden>RELOAD</button></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('world'),gl=canvas.getContext('webgl',{alpha:false,antialias:true}),ctx=gl?null:canvas.getContext('2d',{alpha:false});
+let active=false,started=false,broken=false,finished=false,level=0,t=0,score=0,delivered=0,time=180,load=false,job=null,view=0,camYaw=0,notice='',noticeTime=0;
+const mobile=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0&&matchMedia('(hover:none)').matches;
+const keys={},joy={x:0,y:0};let pid=null,lid=null,lastX=0;
+const player={x:0,z:-2,yaw:0,speed:0};
+const levels=[{name:'Quarry Run',goal:3,time:180,dig:[-12,8],drop:[12,13],sky:[.67,.79,.82],ground:[.57,.49,.33]},{name:'Sunset Works',goal:4,time:210,dig:[-15,-12],drop:[13,17],sky:[.84,.63,.46],ground:[.60,.38,.23]},{name:'Mountain Haul',goal:5,time:250,dig:[-14,16],drop:[15,-15],sky:[.60,.75,.86],ground:[.44,.49,.36]},{name:'Free Drive',goal:0,time:0,dig:[-12,9],drop:[12,13],sky:[.67,.79,.82],ground:[.57,.49,.33]}];
+function fail(msg){active=false;broken=true;$('error').textContent=msg;$('menu').style.display='grid';$('hud').style.display='none';$('mobile').style.display='none';$('start').disabled=true;$('resume').hidden=true;$('reload').hidden=false}
+$('reload').onclick=()=>location.reload();
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Graphics connection lost. Reload the game.')});
+if(!gl&&!ctx)fail('3D graphics are unavailable in this browser.');else try{boot()}catch(e){console.error(e);fail('Unable to initialize the 3D engine.')}
+function boot(){
+const VS='attribute vec3 a,n;uniform mat4 vp;uniform vec3 pos,sc;uniform float yaw;varying vec3 norm,w;void main(){float c=cos(yaw),s=sin(yaw);vec3 p=a*sc;w=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z)+pos;vec3 q=n/max(sc,vec3(.05));norm=normalize(vec3(c*q.x+s*q.z,q.y,-s*q.x+c*q.z));gl_Position=vp*vec4(w,1.);}';
+const FS='precision mediump float;uniform vec3 color,eye,sky;uniform float rough,em;varying vec3 norm,w;void main(){vec3 N=normalize(norm),L=normalize(vec3(-.55,.90,.42));float dif=max(0.,dot(N,L));vec3 H=normalize(L+normalize(eye-w));float spec=pow(max(0.,dot(N,H)),20.)*(1.-rough)*.35;vec3 col=color*(.53+.65*dif)+vec3(spec)+color*em;float fog=smoothstep(34.,95.,distance(w,eye));gl_FragColor=vec4(mix(col,sky,fog),1.);}';
+function shader(kind,src){let sh=gl.createShader(kind);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh}
+const U={},A={};if(gl){const pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,VS));gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);for(let k of ['vp','pos','sc','yaw','color','eye','sky','rough','em'])U[k]=gl.getUniformLocation(pr,k);for(let k of ['a','n'])A[k]=gl.getAttribLocation(pr,k);gl.enable(gl.DEPTH_TEST);}
+function mesh(faces){let arr=[];for(let [a,b,c] of faces){let x=b.map((v,i)=>v-a[i]),y=c.map((v,i)=>v-a[i]),n=cross(x,y),l=Math.hypot(...n)||1;n=n.map(v=>v/l);for(let v of [a,b,c])arr.push(...v,...n)}let buf=null;if(gl){buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW)}return{buf,count:arr.length/6,faces,arr}}
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const V=[[-.5,-.5,-.5],[.5,-.5,-.5],[.5,.5,-.5],[-.5,.5,-.5],[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]],faces=[];for(let [a,b,c,d] of [[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]])faces.push([V[a],V[b],V[c]],[V[a],V[c],V[d]]);
+const box=mesh(faces);
+function radial(n=12,cone=false,rough=false){let f=[];for(let i=0;i<n;i++){let a=i*Math.PI*2/n,b=(i+1)*Math.PI*2/n, r=rough?(.88+.14*Math.sin(i*7.2)):.5;let A=[Math.cos(a)*r,-.5,Math.sin(a)*r],B=[Math.cos(b)*(rough?(.88+.14*Math.sin((i+1)*7.2)):.5),-.5,Math.sin(b)*(rough?(.88+.14*Math.sin((i+1)*7.2)):.5)],C=[cone?0:B[0],.5,cone?0:B[2]],D=[cone?0:A[0],.5,cone?0:A[2]];f.push([A,B,C],[A,C,D],[[0,-.5,0],B,A]);if(!cone)f.push([[0,.5,0],D,C])}return mesh(f.map(([a,b,c])=>[a,c,b]))}
+const cylinder=radial(14),cone=radial(7,true),pile=radial(9,true,true);let bound=null,draws=0,soft=[],softVP,softEye,softSky;
+function draw(m,x,y,z,sx,sy,sz,col,a=0,rough=.84,em=0){if(!gl){soft.push({m,x,y,z,sx,sy,sz,col,a,em});draws++;return}if(bound!==m){bound=m;gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);for(let [k,o] of [['a',0],['n',12]]){gl.enableVertexAttribArray(A[k]);gl.vertexAttribPointer(A[k],3,gl.FLOAT,false,24,o)}}gl.uniform3f(U.pos,x,y,z);gl.uniform3f(U.sc,sx,sy,sz);gl.uniform1f(U.yaw,a);gl.uniform3fv(U.color,col);gl.uniform1f(U.rough,rough);gl.uniform1f(U.em,em);gl.drawArrays(gl.TRIANGLES,0,m.count);draws++}
+function norm(v){let l=Math.hypot(...v)||1;return v.map(x=>x/l)}function mul(a,b){let r=new Float32Array(16);for(let c=0;c<4;c++)for(let i=0;i<4;i++)for(let k=0;k<4;k++)r[c*4+i]+=a[k*4+i]*b[c*4+k];return r}
+function camera(eye,target){let z=norm(eye.map((x,i)=>x-target[i])),x=norm(cross([0,1,0],z)),y=cross(z,x),dot=(a,b)=>a.reduce((r,v,i)=>r+v*b[i],0),R=[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1],f=1/Math.tan(.53),P=[f/(canvas.width/canvas.height),0,0,0,0,f,0,0,0,0,-1.002,-1,0,0,-.20,0];return mul(P,R)}
+const yellow=[.96,.65,.12],yellow2=[.82,.42,.065],black=[.09,.105,.095],steel=[.30,.34,.33],glass=[.15,.31,.38],grey=[.44,.46,.43],sand=[.82,.65,.39],green=[.24,.40,.23],white=[.9,.92,.85],orange=[.97,.31,.09],dark=[.20,.24,.19],soil=[.52,.31,.16],concrete=[.61,.60,.53];
+function local(x,z,yaw,lx,lz){return[x+Math.cos(yaw)*lx+Math.sin(yaw)*lz,z-Math.sin(yaw)*lx+Math.cos(yaw)*lz]}
+function part(x,z,a,lx,y,lz,sx,sy,sz,c,m=box,r=.8,em=0){let [wx,wz]=local(x,z,a,lx,lz);draw(m,wx,y,wz,sx,sy,sz,c,a,r,em)}
+// Articulated boom: custom oriented mesh for beams along the excavator's forward plane.
+function beam(x,z,a,y1,z1,y2,z2,width,col,lx=0){let dy=y2-y1,dz=z2-z1,L=Math.hypot(dy,dz)||.01;let N=7;for(let i=0;i<N;i++){let u=(i+.5)/N;part(x,z,a,lx,y1+dy*u,z1+dz*u,width,Math.abs(dy)/N+width*.56,Math.abs(dz)/N+width*.56,col)}}
+function machine(x,z,a,phase,carrying){
+ const P=(lx,y,lz,w,h,d,c,m=box,r=.8,em=0)=>part(x,z,a,lx,y,lz,w,h,d,c,m,r,em);
+ draw(cylinder,x,.018,z,3.55,.035,5.2,[.36,.32,.24],a,1);
+ for(let side of [-1,1]){P(side*1.18,.43,0,.88,.75,3.95,black);P(side*1.18,.43,0,.96,.54,3.65,steel);
+ for(let j=-5;j<=5;j++){P(side*1.18,.84,j*.33,.95,.12,.24,black);P(side*1.18,.10,j*.33,.93,.12,.23,black)}
+ for(let k=-1;k<=1;k++)P(side*1.18,.45,k*1.15,.85,.64,.64,grey,cylinder)}
+ P(0,.90,0,2.05,.44,2.8,black);P(0,1.12,-.1,1.65,.36,1.65,steel,cylinder);P(0,1.56,-.25,2.16,.78,2.45,yellow);
+ P(0,1.76,-1.15,2.18,.65,.55,yellow2);P(0,1.92,-1.46,1.72,.13,.06,black);for(let i=0;i<5;i++)P(0,1.42+i*.07,-1.47,1.3,.035,.05,steel);
+ P(-.56,2.27,.16,1.10,1.0,1.2,black);P(-.56,2.41,.17,.94,.70,1.06,glass,box,.17);P(-.56,2.89,.15,1.16,.16,1.27,yellow);P(-.03,2.42,.17,.06,.8,1.16,steel);P(-.56,2.39,.76,1.0,.08,.06,steel);
+ P(.89,2.01,-.9,.13,.72,.13,black,cylinder);P(.88,2.36,-.9,.21,.08,.21,steel,cylinder);
+ P(-.75,2.99,-.2,.19,.18,.19,orange,cylinder,.5,.25);P(.72,1.98,.91,.24,.16,.12,white,box,.2,.25);
+ let y1=1.78,z1=.68,midY=2.72-phase*1.02,midZ=2.25+phase*.28,endY=1.65-phase*.93,endZ=3.45+phase*.25;
+ beam(x,z,a,y1,z1,midY,midZ,.36,yellow,.50);beam(x,z,a,midY,midZ,endY,endZ,.29,yellow2,.50);
+ beam(x,z,a,1.75,1.12,midY-.22,midZ-.18,.105,steel,.65);P(.5,midY,midZ,.47,.26,.49,steel,cylinder);
+ P(.5,endY,endZ,.85,.50,.83,steel);P(.5,endY-.25,endZ+.24,.86,.12,.72,black);for(let i=-1;i<=1;i++)P(.5+i*.26,endY-.31,endZ+.57,.13,.18,.18,steel);
+ if(carrying)P(.5,endY+.27,endZ,.7,.48,.65,soil,pile);
+}
+let seed=765;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const stonePatches=Array.from({length:80},()=>({x:(rand()-.5)*44,z:(rand()-.5)*44,s:.05+rand()*.13})).filter(o=>Math.abs(o.x)>3&&Math.abs(o.z)>3);
+const stones=Array.from({length:78},()=>({x:(rand()-.5)*52,z:(rand()-.5)*52,s:.15+rand()*.6,a:rand()*6.28})).filter(o=>Math.abs(o.x)>21||Math.abs(o.z)>21);
+const hills=Array.from({length:18},(_,i)=>({a:i*Math.PI/9,r:53+rand()*12,h:12+rand()*13,w:15+rand()*12}));
+function truck(x,z){let a=Math.PI/2;let P=(lx,y,lz,w,h,d,c,m=box,r=.8)=>part(x,z,a,lx,y,lz,w,h,d,c,m,r);
+ draw(cylinder,x,.023,z,4.2,.04,6.5,[.34,.31,.23],a);
+ P(0,.77,0,2.5,.38,5.5,black);for(let s of [-1,1])for(let k of [-1.8,.35,1.65]){P(s*1.25,.55,k,.65,1.05,1.05,black,cylinder);P(s*1.28,.55,k,.32,.66,.66,grey,cylinder)}
+ P(0,1.45,1.8,2.2,1.34,1.6,[.23,.51,.53]);P(0,1.82,2.22,2.05,.65,.73,glass,box,.15);P(0,2.18,1.78,2.23,.15,1.62,[.28,.58,.58]);P(-.6,1.08,2.65,.28,.14,.12,white);P(.6,1.08,2.65,.28,.14,.12,white);
+ P(0,1.19,-.55,2.65,.24,3.3,steel);for(let side of [-1,1]){P(side*1.23,1.75,-.55,.15,1.13,3.3,[.39,.46,.42]);for(let j=0;j<5;j++)P(side*1.33,1.75,-1.8+j*.64,.12,1.02,.12,grey)}P(0,1.75,-2.16,2.65,1.13,.15,[.4,.47,.44]);if(delivered)P(0,1.56,-.55,1.16,Math.min(.8,delivered*.14+.25),1.5,soil,pile)
+}
+function tree(x,z,s){draw(cylinder,x,s*.85,z,.25*s,1.7*s,.25*s,[.35,.24,.13]);draw(cone,x,2.0*s,z,1.8*s,2.7*s,1.8*s,green);draw(cone,x,2.85*s,z,1.4*s,2.0*s,1.4*s,[.27,.44,.24])}
+function marker(x,z,col){let wave=.65+.25*Math.sin(t*3);for(let i=0;i<12;i++){let a=i*Math.PI/6;draw(box,x+Math.sin(a)*3,.08,z+Math.cos(a)*3,.55,.08,.18,col,a,.6,wave)}draw(box,x,.5+.2*Math.sin(t*3),z,.17,.65,.17,col,0,.4,.2)}
+
+function softwareRender(){
+ const W=canvas.width,H=canvas.height,M=softVP, polys=[],light=norm([-.55,.9,.42]);
+ const rgba=(c)=>'rgb('+c.map(v=>Math.round(Math.min(1,Math.max(0,v))*255)).join(',')+')';
+ ctx.fillStyle=rgba(softSky);ctx.fillRect(0,0,W,H);
+ function project(v){let [x,y,z]=v;return [M[0]*x+M[4]*y+M[8]*z+M[12],M[1]*x+M[5]*y+M[9]*z+M[13],M[2]*x+M[6]*y+M[10]*z+M[14],M[3]*x+M[7]*y+M[11]*z+M[15]]}
+ function clip(vs){let out=[];for(let i=0;i<vs.length;i++){let a=vs[i],b=vs[(i+1)%vs.length],ina=a[3]>.15,inb=b[3]>.15;if(ina)out.push(a);if(ina!==inb){let t=(.15-a[3])/(b[3]-a[3]);out.push(a.map((v,j)=>v+(b[j]-v)*t))}}return out}
+ for(let o of soft){let {m,x,y,z,sx,sy,sz,col,a,em}=o,c=Math.cos(a),s=Math.sin(a),far=Math.hypot(x-softEye[0],z-softEye[2]);if(far>94&&sx<40)continue;
+  if(sx<1&&sz<1&&far>36)continue;
+  function world(v){return [x+c*v[0]*sx+s*v[2]*sz,y+v[1]*sy,z-s*v[0]*sx+c*v[2]*sz]}
+  for(let i=0;i<m.faces.length;i++){let f=m.faces[i].map(world),n=norm(cross(f[1].map((v,j)=>v-f[0][j]),f[2].map((v,j)=>v-f[0][j]))),mid=f[0].map((v,j)=>(v+f[1][j]+f[2][j])/3);
+  let facing=n.reduce((sum,v,j)=>sum+v*(softEye[j]-mid[j]),0);
+  if(facing<0&&sx<30)continue;
+  let vs=clip(f.map(project));if(vs.length<3)continue;let pts=vs.map(v=>[W*(.5+.5*v[0]/v[3]),H*(.5-.5*v[1]/v[3])]);if(pts.every(v=>v[0]<-2)||pts.every(v=>v[0]>W+2)||pts.every(v=>v[1]<-2)||pts.every(v=>v[1]>H+2))continue;
+  let dep=vs.reduce((s,v)=>s+v[3],0)/vs.length,lum=.53+.65*Math.max(0,n.reduce((s,v,j)=>s+v*light[j],0))+em,fog=Math.max(0,Math.min(1,(far-34)/61)),color=col.map((v,j)=>v*lum*(1-fog)+softSky[j]*fog);
+  polys.push({pts,dep:sy<.2&&y<.15?(Math.max(sx,sz)>25?(y<.04?1100:1000-y*100):850-y*100):y<-.2&&Math.max(sx,sz)>25?1200:dep,color:rgba(color)});
+  }
+ }
+ polys.sort((a,b)=>b.dep-a.dep);for(let p of polys){ctx.beginPath();ctx.moveTo(...p.pts[0]);for(let i=1;i<p.pts.length;i++)ctx.lineTo(...p.pts[i]);ctx.closePath();ctx.fillStyle=p.color;ctx.fill();ctx.strokeStyle=p.color;ctx.lineWidth=.45;ctx.stroke()}
+}
+
+function render(){let cfg=levels[level],sky=cfg.sky;let a=camYaw+player.yaw,dist=view===1?7.5:12.5,ht=view===1?5.0:8.6,eye=[player.x-Math.sin(a)*dist,ht,player.z-Math.cos(a)*dist],tar=[player.x+Math.sin(a)*2,1.1,player.z+Math.cos(a)*2];
+ if(gl){gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.vp,false,camera(eye,tar));gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.sky,sky)}else{soft=[];softVP=camera(eye,tar);softEye=eye;softSky=sky}draws=0;
+ const g=cfg.ground;draw(box,0,-.52,0,115,1,115,g);draw(box,0,.012,0,45,.04,45,g.map(v=>Math.min(v*1.13,1)));
+ draw(box,0,.055,0,45,.018,5.0,[.52,.47,.36]);draw(box,0,.059,0,5.0,.018,44,[.52,.47,.36]);for(let i=-20;i<21;i+=5){draw(box,i,.09,0,2.0,.014,.075,[.84,.76,.52]);draw(box,0,.09,i,.075,.014,2,[.84,.76,.52])}
+ for(let h of hills)draw(cone,Math.sin(h.a)*h.r,h.h*.46,Math.cos(h.a)*h.r,h.w,h.h,h.w,[.40,.49,.44],h.a);
+ for(let i=-22;i<=22;i+=4){for(let s of [-1,1]){draw(box,i,.62,s*23,.14,1.2,.14,steel);draw(box,s*23,.62,i,.14,1.2,.14,steel);if(i<22){draw(box,i+2,.88,s*23,4,.12,.13,orange);draw(box,s*23,.88,i+2,.13,.12,4,orange)}}}
+ for(let i=0;i<7;i++){tree(-28+i*8,-27,1+(i%3)*.25);tree(-27,-22+i*8,1+(i%2)*.25)}
+ if(gl&&+$('quality').value>.65)for(let o of stonePatches)draw(box,o.x,.08,o.z,o.s,.025,o.s*1.3,[.69,.60,.43],o.x);
+ if(+$('quality').value>.65)for(let o of stones)draw(pile,o.x,.14,o.z,o.s,.4*o.s,o.s,grey,o.a);
+ let [dx,dz]=cfg.dig,[tx,tz]=cfg.drop;draw(box,dx,.06,dz,7,.07,6,[.38,.31,.21]);for(let i=0;i<7;i++){let aa=i*2.4;draw(pile,dx+Math.cos(aa)*1.7,.8,dz+Math.sin(aa)*1.4,1.55,1.5,1.35,soil,aa)}
+ draw(box,tx,.07,tz,7,.08,6,concrete);for(let i=-3;i<=3;i++){draw(box,tx+i,.13,tz-2.7,.45,.025,.22,(i%2?black:yellow));draw(box,tx+i,.13,tz+2.7,.45,.025,.22,(i%2?black:yellow))}
+ truck(tx+1.7,tz+3.25);
+ for(let i=0;i<4;i++){let x=19-(i%2)*2.7,z=-19+Math.floor(i/2)*2.4;draw(box,x,.63,z,2.2,1.2,2.15,[.47,.54,.48]);draw(box,x,1.28,z,2.25,.1,2.2,steel);for(let k=-1;k<2;k++)draw(box,x+k*.64,.64,z+1.1,.08,1.1,.08,grey)}
+ for(let i=0;i<6;i++){let x=-8+i*3,z=21;draw(cone,x,.38,z,.55,.65,.55,orange);draw(box,x,.05,z,.6,.1,.6,black)}
+ marker(...cfg.dig,load?[.55,.44,.21]:[.99,.70,.19]);marker(...cfg.drop,load?[.35,.95,.58]:[.60,.67,.53]);
+ let phase=job?Math.sin(Math.PI*Math.min(1,job.elapsed/job.duration)):0;
+ machine(player.x,player.z,player.yaw,phase,load||job&&job.type==='dig'&&job.elapsed>job.duration*.65);
+ // Light airborne soil particles during the scoop animation.
+ if(job&&+$('quality').value>.65){for(let i=0;i<10;i++){let a=i*2.4+t*.7,r=(i%4)*.25+phase*.6;let [x,z]=local(player.x,player.z,player.yaw,Math.cos(a)*r,3+Math.sin(a)*r);draw(pile,x,.3+phase*(.4+(i%4)*.22),z,.13,.17,.13,sand,a)}}
+ if(!gl)softwareRender();
+}
+function resize(){let q=+$('quality').value||1,d=Math.min(devicePixelRatio||1,1.7)*q;d=Math.min(d,(gl?1800:1050)/Math.max(1,innerWidth),(gl?1120:700)/Math.max(1,innerHeight));canvas.width=Math.max(1,Math.round(innerWidth*d));canvas.height=Math.max(1,Math.round(innerHeight*d));if(gl)gl.viewport(0,0,canvas.width,canvas.height)}
+window.addEventListener('resize',resize);$('quality').onchange=resize;
+function resetInput(){for(let k in keys)keys[k]=false;joy.x=joy.y=0;pid=lid=null;$('knob').style.transform=''}
+function showPlay(){active=true;$('menu').style.display='none';$('hud').style.display='block';$('mobile').style.display=mobile?'block':'none';$('resume').hidden=true}
+function newJob(){resetInput();level=$('level').selectedIndex;score=delivered=0;time=levels[level].time;load=false;job=null;view=0;camYaw=.22;Object.assign(player,{x:0,z:-2,yaw:0,speed:0});started=true;finished=false;notice='Drive to the yellow dig zone';noticeTime=3;showPlay();updateHUD()}
+function stop(end=false){if(!active)return;active=false;finished=end;resetInput();$('menu').style.display='grid';$('hud').style.display='none';$('mobile').style.display='none';$('resume').hidden=end;$('start').textContent=end?'PLAY AGAIN':'NEW JOB';let cfg=levels[level];$('desc').textContent=end?(delivered>=cfg.goal?'Job complete!':'Time is up!')+' '+delivered+' loads delivered · '+score+' points.':'Job paused. Resume or choose a new site.';if(end){try{let b=Math.max(score,+localStorage.getItem('terraBest')||0);localStorage.setItem('terraBest',b);$('best').textContent='Best score: '+b}catch(e){}}}
+function distance(p){return Math.hypot(player.x-p[0],player.z-p[1])}
+function interact(){if(!active||job)return;let cfg=levels[level],zone=load?cfg.drop:cfg.dig;if(distance(zone)>4.8){notice='Move into the highlighted zone';noticeTime=2;return}job={type:load?'deliver':'dig',elapsed:0,duration:load?1.7:2.0};player.speed=0;notice=load?'Unloading material…':'Scooping material…';noticeTime=job.duration+1}
+function rotateView(){view=(view+1)%2}
+function update(dt){let cfg=levels[level];if(noticeTime>0)noticeTime-=dt;
+if(job){job.elapsed+=dt;if(job.elapsed>=job.duration){if(job.type==='dig'){load=true;score+=25;notice='Load ready. Drive to the truck!'}else{load=false;delivered++;score+=100;notice='Delivery complete! +100 points'}noticeTime=2.5;job=null;if(cfg.goal&&delivered>=cfg.goal){stop(true);return}}}
+else{let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+joy.y,r=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x;player.yaw+=Math.max(-1,Math.min(1,r))*dt*1.75;let target=Math.max(-1,Math.min(1,f))*(load?5.5:7.2);player.speed+=(target-player.speed)*Math.min(1,dt*5);player.x=Math.max(-21,Math.min(21,player.x+Math.sin(player.yaw)*player.speed*dt));player.z=Math.max(-21,Math.min(21,player.z+Math.cos(player.yaw)*player.speed*dt))}
+ camYaw+=((keys.KeyR?1:0)-(keys.KeyQ?1:0))*dt*1.4;
+}
+function updateHUD(){let cfg=levels[level],zone=load?cfg.drop:cfg.dig,d=distance(zone),a=$('action');$('score').textContent=score;$('missionName').textContent=cfg.name.toUpperCase();$('goal').textContent=cfg.goal?'Deliver '+delivered+'/'+cfg.goal+' loads':delivered+' loads delivered';$('progress').style.width=cfg.goal?Math.min(100,delivered/cfg.goal*100)+'%':'100%';$('clockLabel').textContent=cfg.goal?'TIME':'MODE';$('time').textContent=cfg.goal?String(Math.floor(Math.ceil(time)/60)).padStart(2,'0')+':'+String(Math.ceil(time)%60).padStart(2,'0'):'FREE';$('notice').textContent=noticeTime>0?notice:(load?'Truck delivery zone':'Yellow dig zone')+' · '+Math.round(d)+' m';a.disabled=!!job||d>4.8;a.textContent=job?'WORKING…':d>4.8?'APPROACH SITE':load?'UNLOAD':'DIG LOAD';$('compass').textContent=load?'BUCKET FULL':'BUCKET EMPTY'}
+$('start').onclick=newJob;$('resume').onclick=()=>{if(!broken&&started&&!finished){resetInput();showPlay()}};$('pause').onclick=()=>stop();$('view').onclick=rotateView;$('action').onclick=interact;
+window.addEventListener('keydown',e=>{if(!active)return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys[e.code]=true;if(!e.repeat){if(e.code==='KeyE'||e.code==='Space')interact();if(e.code==='KeyC')rotateView();if(e.code==='Escape')stop()}});window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{if(active)stop()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stop()});
+const stick=$('joystick');function stickmove(e){let r=stick.getBoundingClientRect(),rad=r.width*.37,x=(e.clientX-r.left-r.width/2)/rad,y=(e.clientY-r.top-r.height/2)/rad,m=Math.max(1,Math.hypot(x,y));joy.x=x/m;joy.y=-y/m;$('knob').style.transform='translate('+joy.x*rad*.74+'px,'+(-joy.y*rad*.74)+'px)'}
+stick.onpointerdown=e=>{if(!active||pid!==null)return;pid=e.pointerId;try{stick.setPointerCapture(pid)}catch(_){}stickmove(e)};stick.onpointermove=e=>{if(pid===e.pointerId)stickmove(e)};stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(pid===e.pointerId){pid=null;joy.x=joy.y=0;$('knob').style.transform=''}};
+const cd=$('camdrag');cd.onpointerdown=e=>{if(lid!==null)return;lid=e.pointerId;lastX=e.clientX;try{cd.setPointerCapture(lid)}catch(_){}};cd.onpointermove=e=>{if(e.pointerId===lid){camYaw-=(e.clientX-lastX)*.007;lastX=e.clientX}};cd.onpointerup=cd.onpointercancel=cd.onlostpointercapture=e=>{if(e.pointerId===lid)lid=null};
+$('level').onchange=()=>{if(!active&&!started){level=$('level').selectedIndex}};try{const b=+localStorage.getItem('terraBest')||0;if(b)$('best').textContent='Best score: '+b}catch(e){}
+resize();let prev=performance.now(),lastRender=-100;
+function frame(now){if(broken)return;let elapsed=Math.max(0,(now-prev)/1000);prev=now;if(!document.hidden)try{t+=Math.min(elapsed,.05);if(active){if(levels[level].goal)time=Math.max(0,time-elapsed);let rem=Math.min(elapsed,.15);while(rem>0&&active){const dt=Math.min(1/60,rem);update(dt);rem-=dt}if(active&&levels[level].goal&&time<=0)stop(true);updateHUD()}if(gl||now-lastRender>=34){render();lastRender=now}}catch(e){console.error(e);fail('Graphics error. Reload and try Performance mode.');return}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script></body></html>
